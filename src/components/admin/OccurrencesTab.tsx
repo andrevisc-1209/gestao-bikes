@@ -59,16 +59,18 @@ function formatTimestamp(value: string): string {
 
 interface OccurrencesTabProps {
   onResolved?: () => void;
+  // Opens the tab already filtered, e.g. "open" when coming from the KPI card.
+  initialStatus?: IncidentFilters["status"];
 }
 
-function OccurrencesTab({ onResolved = () => {} }: OccurrencesTabProps) {
+function OccurrencesTab({ onResolved = () => {}, initialStatus = "all" }: OccurrencesTabProps) {
   const [incidents, setIncidents] = useState<IncidentWithBike[]>([]);
   const [loading, setLoading] = useState(true);
   const [resolvingIncident, setResolvingIncident] = useState<{ id: string } | null>(null);
   const [viewingBike, setViewingBike] = useState<Bike | null>(null);
   const [viewError, setViewError] = useState<string | null>(null);
   const [viewingIncident, setViewingIncident] = useState<IncidentWithBike | null>(null);
-  const [filters, setFilters] = useState<IncidentFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<IncidentFilters>({ ...EMPTY_FILTERS, status: initialStatus });
 
   const filtered = useMemo(() => filterIncidents(incidents, filters), [incidents, filters]);
   const reasons = useMemo(
