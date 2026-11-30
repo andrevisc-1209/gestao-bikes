@@ -39,6 +39,16 @@ export function hasActiveFilters(filters: IncidentFilters): boolean {
   );
 }
 
+// How many filters are set, shown on the folded "Filtros (n)" button.
+export function countActiveFilters(filters: IncidentFilters): number {
+  return [
+    filters.period !== 'all',
+    filters.search.trim() !== '',
+    filters.reason !== '',
+    filters.status !== 'all',
+  ].filter(Boolean).length;
+}
+
 function startOfLocalDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }

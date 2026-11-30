@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
 import KpiCards, { occupancyLevel, occupancyPercent } from './KpiCards';
 
 describe('occupancyPercent', () => {
@@ -49,5 +49,20 @@ describe('KpiCards', () => {
     render(<KpiCards activeCount={3} totalCapacity={3} {...props} />);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByText('Lotado: nenhuma vaga livre')).toBeInTheDocument();
+  });
+
+  it('turns each card into a shortcut to its tab', () => {
+    const onSelect = vi.fn();
+    render(<KpiCards activeCount={8} totalCapacity={30} {...props} onSelect={onSelect} />);
+    fireEvent.click(screen.getByRole('button', { name: /ocupação do bicicletário: abrir frota/i }));
+    fireEvent.click(screen.getByRole('button', { name: /bikes adesivadas \(ativas\): abrir frota/i }));
+    fireEvent.click(screen.getByRole('button', { name: /aguardando adesivo: abrir aprovações/i }));
+    fireEvent.click(screen.getByRole('button', { name: /ocorrências via qr code: abrir ocorrências em aberto/i }));
+    expect(onSelect.mock.calls.map((call) => call[0])).toEqual(['fleet', 'fleet', 'approvals', 'occurrences']);
+  });
+
+  it('renders plain cards, not buttons, without onSelect', () => {
+    render(<KpiCards activeCount={8} totalCapacity={30} {...props} />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
