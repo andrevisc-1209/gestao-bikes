@@ -9,5 +9,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: false,
     setupFiles: ['./src/test/setup.ts'],
+    env: { VITE_SUPABASE_URL: 'https://test.supabase.co' },
   },
 })

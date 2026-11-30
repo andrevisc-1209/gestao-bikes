@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { safeHttpUrl } from '../../lib/safeUrl';
+import { safePhotoUrl } from '../../lib/safeUrl';
 import { formatPhoneForDisplay } from '../../lib/phone';
 import ImageLightbox from '../ImageLightbox';
 import type { IncidentWithBike } from './OccurrencesTab';
@@ -21,7 +21,7 @@ function formatTimestamp(value: string): string {
 
 function IncidentDetailModal({ incident, onClose }: IncidentDetailModalProps) {
   const [zoomed, setZoomed] = useState(false);
-  const photoUrl = safeHttpUrl(incident.photo_url);
+  const photoUrl = safePhotoUrl(incident.photo_url);
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-4">

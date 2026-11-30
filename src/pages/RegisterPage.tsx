@@ -3,6 +3,7 @@ import { ClipboardList, Bike as BikeIcon, CheckCircle2, Check } from 'lucide-rea
 import { supabase } from '../lib/supabase';
 import { compressAndUpload } from '../lib/imageCompression';
 import { formatBrazilPhone } from '../lib/phone';
+import { isRateLimited, RATE_LIMIT_MESSAGE } from '../lib/rateLimit';
 import PhotoAttachField from '../components/PhotoAttachField';
 import PublicNavTabs from '../components/PublicNavTabs';
 import { BLOCK_OPTIONS, OTHER_BRAND, OTHER_MODEL, BRAND_MODELS, BRAND_OPTIONS, OTHER_COLOR, COLOR_OPTIONS } from '../lib/bikeOptions';
@@ -49,6 +50,11 @@ function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    if (whatsapp.length < 10) {
+      setSubmitError('Informe o WhatsApp com DDD.');
+      return;
+    }
+
     setSubmitting(true);
     setSubmitError(null);
     setPhotoError(null);
@@ -77,7 +83,11 @@ function RegisterPage() {
     setSubmitting(false);
 
     if (error) {
-      setSubmitError('Não foi possível enviar o cadastro. Tente novamente.');
+      setSubmitError(
+        isRateLimited(error)
+          ? RATE_LIMIT_MESSAGE
+          : 'Não foi possível enviar o cadastro. Tente novamente.'
+      );
       return;
     }
 
@@ -150,6 +160,7 @@ function RegisterPage() {
                   required
                   placeholder="Ex: 504"
                   value={apartment}
+                  maxLength={10}
                   onChange={(e) => setApartment(e.target.value)}
                   className="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
@@ -179,7 +190,8 @@ function RegisterPage() {
                 required
                 placeholder="Ex: Mariana Costa"
                 value={ownerName}
-                onChange={(e) => setOwnerName(e.target.value)}
+                maxLength={100}
+                  onChange={(e) => setOwnerName(e.target.value)}
                 className="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
@@ -216,7 +228,8 @@ function RegisterPage() {
                     required
                     placeholder="Digite a marca e o modelo da bike"
                     value={customBrand}
-                    onChange={(e) => setCustomBrand(e.target.value)}
+                    maxLength={40}
+                  onChange={(e) => setCustomBrand(e.target.value)}
                     className="mt-2 w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 )}
@@ -246,7 +259,8 @@ function RegisterPage() {
                     required
                     placeholder="Digite o modelo da bike"
                     value={customModel}
-                    onChange={(e) => setCustomModel(e.target.value)}
+                    maxLength={50}
+                  onChange={(e) => setCustomModel(e.target.value)}
                     className="mt-2 w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                 )}
@@ -275,6 +289,7 @@ function RegisterPage() {
                   required
                   placeholder="Digite a cor da bike"
                   value={customColor}
+                  maxLength={50}
                   onChange={(e) => setCustomColor(e.target.value)}
                   className="mt-2 w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />

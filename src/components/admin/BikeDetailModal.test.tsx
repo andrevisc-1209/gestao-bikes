@@ -55,12 +55,12 @@ describe('BikeDetailModal', () => {
 
   it('opens the registration photo in an in-app lightbox via "Ampliar foto"', () => {
     render(
-      <BikeDetailModal bike={{ ...bike, photo_url: 'https://example.com/bike.jpg' }} onClose={vi.fn()} onSaved={vi.fn()} />,
+      <BikeDetailModal bike={{ ...bike, photo_url: 'https://test.supabase.co/storage/v1/object/public/bike-photos/bike.jpg' }} onClose={vi.fn()} onSaved={vi.fn()} />,
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Ampliar foto' }));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByRole('img')).toHaveAttribute('src', 'https://example.com/bike.jpg');
+    expect(within(dialog).getByRole('img')).toHaveAttribute('src', 'https://test.supabase.co/storage/v1/object/public/bike-photos/bike.jpg');
     fireEvent.click(screen.getByLabelText('Fechar foto'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

@@ -15,6 +15,8 @@ import {
 // An A4 sheet holds 3 columns x 6 rows of 5 x 4 cm stickers (see the print
 // rules in index.css). Batches are generated in whole sheets so none is wasted.
 export const STICKERS_PER_SHEET = 18;
+// generate_sticker_batch refuses more than 500 stickers per batch.
+export const MAX_SHEETS_PER_BATCH = Math.floor(500 / STICKERS_PER_SHEET);
 
 function chunkIntoSheets<T>(items: T[]): T[][] {
   const sheets: T[][] = [];
@@ -112,7 +114,8 @@ function StickersTab() {
   );
   const sheets = useMemo(() => chunkIntoSheets(printRows), [printRows]);
 
-  const validSheetCount = Number.isInteger(sheetCount) && sheetCount >= 1;
+  const validSheetCount =
+    Number.isInteger(sheetCount) && sheetCount >= 1 && sheetCount <= MAX_SHEETS_PER_BATCH;
   const quantity = validSheetCount ? sheetCount * STICKERS_PER_SHEET : 0;
 
   function toggle(tag: string) {
@@ -223,6 +226,7 @@ function StickersTab() {
                 id="sticker-sheets"
                 type="number"
                 min={1}
+                max={MAX_SHEETS_PER_BATCH}
                 step={1}
                 value={sheetCount}
                 onChange={(event) => setSheetCount(Number(event.target.value))}
@@ -232,7 +236,7 @@ function StickersTab() {
             <p className="text-xs text-slate-500 sm:pb-2.5">
               {validSheetCount
                 ? `= ${quantity} adesivos (${STICKERS_PER_SHEET} por folha)`
-                : "Informe um número inteiro de folhas"}
+                : `Informe de 1 a ${MAX_SHEETS_PER_BATCH} folhas`}
             </p>
             <button
               type="button"

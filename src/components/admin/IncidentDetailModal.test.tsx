@@ -7,7 +7,7 @@ const openIncident = {
   bike_id: 'bike-1',
   reason: 'Pneu furado',
   notes: 'Perto da entrada',
-  photo_url: 'https://example.com/photo.jpg',
+  photo_url: 'https://test.supabase.co/storage/v1/object/public/bike-photos/photo.jpg',
   reporter_info: null,
   status: 'open' as const,
   created_at: '2026-01-10T12:00:00Z',
@@ -42,7 +42,7 @@ describe('IncidentDetailModal', () => {
     expect(screen.getByText('WhatsApp:')).toBeInTheDocument();
     expect(screen.getByText('(21) 99999-0000')).toBeInTheDocument();
     const img = screen.getByRole('img', { name: /foto da ocorrência/i });
-    expect(img).toHaveAttribute('src', 'https://example.com/photo.jpg');
+    expect(img).toHaveAttribute('src', 'https://test.supabase.co/storage/v1/object/public/bike-photos/photo.jpg');
     expect(img.closest('a')).toBeNull();
   });
 
@@ -51,7 +51,7 @@ describe('IncidentDetailModal', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Ampliar foto' }));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByRole('img')).toHaveAttribute('src', 'https://example.com/photo.jpg');
+    expect(within(dialog).getByRole('img')).toHaveAttribute('src', 'https://test.supabase.co/storage/v1/object/public/bike-photos/photo.jpg');
     fireEvent.click(screen.getByLabelText('Fechar foto'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
