@@ -2,30 +2,21 @@ import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { MfaChallenge, MfaEnroll } from './MfaScreens';
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { session, loading, mfaStatus, refreshMfa, isAdmin, signOut } = useAuth();
+  const { session, loading, isAdmin, signOut } = useAuth();
 
-  const spinner = (
-    <div className="flex items-center justify-center min-h-screen">
-      <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-    </div>
-  );
-
-  if (loading) return spinner;
+  if (loading || (session && isAdmin === null)) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   if (!session) {
     return <Navigate to="/login" replace />;
   }
-
-  // Second login step comes before the admin check: once the database
-  // requires it, is_admin() answers false until the code is typed.
-  if (mfaStatus === 'loading') return spinner;
-  if (mfaStatus === 'enroll') return <MfaEnroll onVerified={refreshMfa} onSignOut={signOut} />;
-  if (mfaStatus === 'challenge') return <MfaChallenge onVerified={refreshMfa} onSignOut={signOut} />;
-
-  if (isAdmin === null) return spinner;
 
   if (!isAdmin) {
     return (

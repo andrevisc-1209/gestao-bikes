@@ -113,10 +113,7 @@ stable
 security definer
 set search_path = public
 as $$
-  -- aal2: the session also passed the authenticator app code (the panel
-  -- asks every admin to set one up on first login).
-  select exists (select 1 from admins where user_id = auth.uid())
-     and coalesce(auth.jwt() ->> 'aal', '') = 'aal2';
+  select exists (select 1 from admins where user_id = auth.uid());
 $$;
 
 revoke execute on function is_admin() from public;

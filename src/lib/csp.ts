@@ -26,7 +26,7 @@ export function buildCsp(supabaseUrl: string | undefined): string {
     // Libraries (QR scanner) set style attributes; styles cannot run code.
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     'font-src https://fonts.gstatic.com',
-    // data: for the MFA QR code, blob: for photo previews.
+    // data: and blob: for photo previews and generated QR codes.
     `img-src 'self' data: blob: ${api}`,
     `connect-src 'self' ${api} ${ws}`,
     "media-src 'self' blob:",
