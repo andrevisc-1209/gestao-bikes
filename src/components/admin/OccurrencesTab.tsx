@@ -9,7 +9,7 @@ import {
 } from '../../lib/incidentFilters';
 import IncidentFiltersBar from './IncidentFiltersBar';
 import { supabase } from '../../lib/supabase';
-import { safeHttpUrl } from '../../lib/safeUrl';
+import { safePhotoUrl } from '../../lib/safeUrl';
 import { formatPhoneForDisplay } from '../../lib/phone';
 import ImageLightbox from '../ImageLightbox';
 import type { Bike, Incident } from '../../types/database';
@@ -19,7 +19,7 @@ import IncidentDetailModal from './IncidentDetailModal';
 
 function IncidentThumbnail({ photoUrl }: { photoUrl: string | null | undefined }) {
   const [open, setOpen] = useState(false);
-  const safe = safeHttpUrl(photoUrl);
+  const safe = safePhotoUrl(photoUrl);
   if (!safe) return null;
   return (
     <>

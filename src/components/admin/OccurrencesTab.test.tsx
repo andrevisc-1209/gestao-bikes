@@ -54,7 +54,7 @@ vi.mock('../../lib/supabase', () => ({
                   bike_id: '2',
                   reason: 'Roda torta',
                   notes: null,
-                  photo_url: 'https://example.com/foto.jpg',
+                  photo_url: 'https://test.supabase.co/storage/v1/object/public/bike-photos/foto.jpg',
                   status: 'open',
                   created_at: '2026-11-02T10:00:00Z',
                   resolved_at: null,
@@ -121,12 +121,12 @@ describe('OccurrencesTab', () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
     render(<OccurrencesTab />);
     const img = await screen.findByRole('img', { name: /foto da ocorrência/i });
-    expect(img).toHaveAttribute('src', 'https://example.com/foto.jpg');
+    expect(img).toHaveAttribute('src', 'https://test.supabase.co/storage/v1/object/public/bike-photos/foto.jpg');
     expect(screen.queryByText(/foto anexada/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     fireEvent.click(img);
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('img')).toHaveAttribute('src', 'https://example.com/foto.jpg');
+    expect(within(dialog).getByRole('img')).toHaveAttribute('src', 'https://test.supabase.co/storage/v1/object/public/bike-photos/foto.jpg');
     expect(openSpy).not.toHaveBeenCalled();
     // the click must not bubble to the card and open the detail modal
     expect(screen.queryByText(/reportado em/i)).not.toBeInTheDocument();

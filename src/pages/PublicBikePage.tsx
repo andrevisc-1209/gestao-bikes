@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { compressAndUpload } from '../lib/imageCompression';
+import { isRateLimited, RATE_LIMIT_MESSAGE } from '../lib/rateLimit';
 import { INCIDENT_REASONS } from '../lib/reasons';
 import { buildWhatsappPreview, type WhatsappPreviewData } from '../lib/whatsapp';
 import type { PublicBike } from '../types/database';
@@ -27,7 +28,7 @@ const REASON_ICONS: Record<string, React.ComponentType<{ className?: string }>> 
   'message-square': MessageSquare,
 };
 
-type LoadState = 'loading' | 'found' | 'not-found';
+type LoadState = 'loading' | 'found' | 'not-found' | 'rate-limited';
 
 function PublicBikePage() {
   const { tagNumber } = useParams<{ tagNumber: string }>();
@@ -58,7 +59,7 @@ function PublicBikePage() {
       if (!active) return;
 
       if (error) {
-        setLoadState('not-found');
+        setLoadState(isRateLimited(error) ? 'rate-limited' : 'not-found');
         return;
       }
 
@@ -120,7 +121,11 @@ function PublicBikePage() {
     setSubmitting(false);
 
     if (error) {
-      setSubmitError('Não foi possível registrar a notificação. Tente novamente.');
+      setSubmitError(
+        isRateLimited(error)
+          ? RATE_LIMIT_MESSAGE
+          : 'Não foi possível registrar a notificação. Tente novamente.'
+      );
       return;
     }
 
@@ -144,6 +149,18 @@ function PublicBikePage() {
             <div className="h-4 bg-slate-200 rounded w-3/4" />
             <div className="h-4 bg-slate-200 rounded w-1/2" />
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadState === 'rate-limited') {
+    return (
+      <div className="max-w-md mx-auto p-5">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
+          <ShieldAlert className="w-10 h-10 text-amber-500 mx-auto mb-3" />
+          <h1 className="font-bold text-slate-800 text-sm mb-1">Muitas consultas seguidas</h1>
+          <p className="text-xs text-slate-500">{RATE_LIMIT_MESSAGE}</p>
         </div>
       </div>
     );
@@ -276,6 +293,7 @@ function PublicBikePage() {
               <input
                 type="text"
                 value={note}
+                maxLength={500}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Ex: Está encostada na saída do corredor B..."
                 className="w-full text-xs px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500"

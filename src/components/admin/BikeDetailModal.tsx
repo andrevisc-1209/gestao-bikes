@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import type { Bike } from '../../types/database';
 import { BLOCK_OPTIONS, COLOR_OPTIONS, OTHER_COLOR } from '../../lib/bikeOptions';
 import { formatBrazilPhone, formatPhoneForDisplay } from '../../lib/phone';
-import { safeHttpUrl } from '../../lib/safeUrl';
+import { safePhotoUrl } from '../../lib/safeUrl';
 import ImageLightbox from '../ImageLightbox';
 
 interface BikeDetailModalProps {
@@ -43,7 +43,7 @@ function BikeDetailModal({ bike, onClose, onSaved }: BikeDetailModalProps) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [zoomed, setZoomed] = useState(false);
-  const photoUrl = safeHttpUrl(bike.photo_url);
+  const photoUrl = safePhotoUrl(bike.photo_url);
 
   const initialSplit = splitUnitBlock(bike.unit_block);
   const initialColorKnown = COLOR_OPTIONS.includes(bike.color) && bike.color !== OTHER_COLOR;

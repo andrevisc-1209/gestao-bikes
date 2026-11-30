@@ -30,9 +30,9 @@ describe('ApprovalsTab', () => {
       await waitFor(() => screen.getByText(/Bloco A/));
       expect(screen.queryByRole('img')).not.toBeInTheDocument();
       unmount();
-      photoState.url = 'https://example.com/b.jpg';
+      photoState.url = 'https://test.supabase.co/storage/v1/object/public/bike-photos/b.jpg';
       render(<ApprovalsTab onApproved={() => {}} />);
-      expect(await screen.findByRole('img')).toHaveAttribute('src', 'https://example.com/b.jpg');
+      expect(await screen.findByRole('img')).toHaveAttribute('src', 'https://test.supabase.co/storage/v1/object/public/bike-photos/b.jpg');
     } finally {
       photoState.url = null;
     }
