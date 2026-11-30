@@ -18,6 +18,10 @@ export async function compressAndUpload(
     const compressed = await imageCompression(file, {
       maxSizeMB: 1,
       maxWidthOrHeight: 1600,
+      // The worker would load the library from a CDN, which the CSP blocks
+      // (and we do not want third-party code running). One photo compresses
+      // fine on the main thread.
+      useWebWorker: false,
     });
 
     const path = `${pathPrefix}/${crypto.randomUUID()}.jpg`;
